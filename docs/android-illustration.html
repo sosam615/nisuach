@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<meta charset="utf-8">
+<title>Menaseh for Android - illustration</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1200px; height: 820px; background: #e9e6df; font-family: "Segoe UI", sans-serif; color: #202628; }
+  .note { text-align: center; padding: 14px 0 10px; font-size: 17px; color: #5c6466; }
+  .wrap { display: flex; justify-content: center; gap: 34px; }
+  figure { width: 350px; }
+  figcaption { text-align: center; font-weight: 600; font-size: 17px; margin-top: 10px; }
+  .phone { width: 350px; height: 720px; background: #f7f6f2; border: 9px solid #202628; border-radius: 38px; overflow: hidden; position: relative; }
+  .pad { padding: 16px 14px; }
+  h1 { color: #1f5f6c; font-size: 27px; font-weight: 500; }
+  .muted { color: #6e7678; font-size: 12.5px; margin: 3px 0 8px; }
+  .box, .btn { background: #fff; border: 1px solid #d6d4cc; border-radius: 12px; }
+  .box { padding: 10px 12px; font-size: 15px; line-height: 1.45; }
+  .row { display: flex; gap: 6px; margin-top: 7px; }
+  .btn { flex: 1; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; white-space: nowrap; }
+  .on { background: #1f5f6c; border-color: #1f5f6c; color: #fff; }
+  .en { direction: ltr; text-align: left; }
+  .bar { height: 54px; background: #1f5f6c; color: #fff; display: flex; align-items: center; padding: 0 16px; font-size: 17px; }
+  .chat { padding: 14px; height: 340px; background: #efeae2; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; }
+  .msg { max-width: 82%; background: #fff; border-radius: 12px; padding: 8px 11px; font-size: 14px; direction: ltr; text-align: left; align-self: flex-end; }
+  .msg.me { align-self: flex-start; background: #d9f3d0; }
+  .typed { margin: 8px; border-radius: 22px; background: #fff; border: 1px solid #d6d4cc; padding: 10px 14px; font-size: 15px; }
+  .kb { position: absolute; bottom: 0; left: 0; right: 0; background: #f7f6f2; border-top: 1px solid #d6d4cc; padding: 8px; }
+  .status { text-align: center; color: #6e7678; font-size: 13px; padding: 2px 0 6px; }
+  .mic { height: 84px; font-size: 23px; }
+  .keys { direction: ltr; }
+  .keys .btn { font-size: 16px; }
+  .sel { background: #b9dbe2; }
+  .menu { position: absolute; top: 250px; right: 28px; left: 28px; display: flex; background: #fff; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.22); font-size: 14px; }
+  .menu span { flex: 1; text-align: center; padding: 12px 0; }
+  .menu b { flex: 1.3; text-align: center; padding: 12px 0; color: #1f5f6c; background: #e2eff1; border-radius: 0 0 0 10px; border-radius: 10px 0 0 10px; }
+  .article { direction: ltr; text-align: left; padding: 22px 18px; font-size: 16px; line-height: 1.7; }
+  .after { position: absolute; bottom: 0; left: 0; right: 0; padding: 18px; background: #fff; border-top: 1px solid #d6d4cc; font-size: 14px; }
+</style>
+<body>
+<div class="note">איור של גרסת האנדרואיד (לא צילום מטלפון). הטקסטים לדוגמה בלבד.</div>
+<div class="wrap">
+
+  <figure>
+    <div class="phone"><div class="pad">
+      <h1>מנסח</h1>
+      <div class="muted">מה לכתוב? טיוטה בעברית, או בקשה</div>
+      <div class="box">תענה לו שאני מאשר את ההצעה ורוצה להתחיל ביום חמישי</div>
+      <div class="row"><div class="btn">מייל ▾</div><div class="btn">רגיל ▾</div></div>
+      <div class="row"><div class="btn on">אנגלית</div><div class="btn">עברית</div></div>
+      <div class="row"><div class="btn on">כתוב</div><div class="btn">הכתב</div></div>
+      <div class="box en" style="margin-top:12px">Hi Sam,<br><br>Thanks for sending the proposal. I'm happy to approve it, and I'd like to get started on Thursday.<br><br>Best,</div>
+      <div class="row"><div class="btn">העתק</div><div class="btn">שתף</div></div>
+      <div class="box en" style="margin-top:10px">Hi Sam, the proposal is approved. Can we start on Thursday?</div>
+      <div class="row"><div class="btn">העתק</div><div class="btn">שתף</div></div>
+    </div></div>
+    <figcaption>1. האפליקציה</figcaption>
+  </figure>
+
+  <figure>
+    <div class="phone">
+      <div class="bar">Sam</div>
+      <div class="chat">
+        <div class="msg">Are we still on for tomorrow?</div>
+        <div class="msg me">Yes, see you at ten.</div>
+        <div class="msg">Great. Can you bring the drawings?</div>
+      </div>
+      <div class="typed">כן, אביא אותן איתי</div>
+      <div class="kb">
+        <div class="status">✓</div>
+        <div class="btn on mic">🎤&nbsp; דבר</div>
+        <div class="row"><div class="btn" style="flex:2">✎ נסח את מה שכתבתי</div><div class="btn">ניסוח: EN</div></div>
+        <div class="row keys"><div class="btn">⌨</div><div class="btn">,</div><div class="btn" style="flex:2">רווח</div><div class="btn">.</div><div class="btn">?</div><div class="btn">⌫</div><div class="btn">⏎</div></div>
+      </div>
+    </div>
+    <figcaption>2. מקלדת מנסח: מדברים וזה נכתב</figcaption>
+  </figure>
+
+  <figure>
+    <div class="phone">
+      <div class="article">Meeting notes<br><br><span class="sel">i can not come today because my kid is sick, we do it next week?</span></div>
+      <div class="menu"><span>גזור</span><span>העתק</span><span>הדבק</span><b>✎ מנסח</b></div>
+      <div class="after">
+        <div class="muted">אחרי לחיצה על "מנסח" הטקסט המסומן מוחלף:</div>
+        <div class="en" style="font-size:15px;line-height:1.6">I can't make it today because my kid is sick. Could we do it next week?</div>
+      </div>
+    </div>
+    <figcaption>3. מסמנים טקסט ולוחצים מנסח</figcaption>
+  </figure>
+
+</div>
+</body>
+</html>
