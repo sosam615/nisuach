@@ -55,6 +55,28 @@ final class Ai {
                 + "(do not translate). Add natural punctuation. Output only the transcript. If nobody is speaking, output nothing.", wav), done);
     }
 
+    /** OpenRouter's public model list (no key needed), as the raw JSON. */
+    static void routerModels(Done done) {
+        async(() -> {
+            HttpURLConnection h = (HttpURLConnection) new URL("https://openrouter.ai/api/v1/models").openConnection();
+            try {
+                h.setConnectTimeout(10000);
+                h.setReadTimeout(30000);
+                if (h.getResponseCode() != 200) throw new Exception("HTTP " + h.getResponseCode());
+                try (InputStream in = h.getInputStream()) { return readAll(in); }
+            } finally {
+                h.disconnect();
+            }
+        }, done);
+    }
+
+    private static String readAll(InputStream in) throws Exception {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        byte[] buf = new byte[8192];
+        for (int n; (n = in.read(buf)) > 0; ) bytes.write(buf, 0, n);
+        return new String(bytes.toByteArray(), StandardCharsets.UTF_8);
+    }
+
     private static String gemini(Context c, String system, String message, byte[] wav) throws Exception {
         String key = Store.secret(c, "gemini_key");
         if (key.isEmpty()) throw new Exception("לא הוגדר מפתח Gemini. פתח את אפליקציית מנסח והדבק אותו.");
@@ -130,13 +152,12 @@ final class Ai {
             try (OutputStream o = h.getOutputStream()) { o.write(body.getBytes(StandardCharsets.UTF_8)); }
             int code = h.getResponseCode();
             InputStream in = code < 400 ? h.getInputStream() : h.getErrorStream();
-            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            String text = "";
             if (in != null) {
-                byte[] buf = new byte[8192];
-                for (int n; (n = in.read(buf)) > 0; ) bytes.write(buf, 0, n);
+                text = readAll(in);
                 in.close();
             }
-            return new String[]{String.valueOf(code), new String(bytes.toByteArray(), StandardCharsets.UTF_8)};
+            return new String[]{String.valueOf(code), text};
         } finally {
             h.disconnect();
         }

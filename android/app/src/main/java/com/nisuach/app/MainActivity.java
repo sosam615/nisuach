@@ -2,9 +2,11 @@ package com.nisuach.app;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.InputType;
@@ -104,15 +106,27 @@ public class MainActivity extends Activity {
         root.addView(Ui.row(this, geminiChip, routerChip));
 
         root.addView(Ui.label(this, "מפתח Gemini (חובה להכתבה)" + saved("gemini_key"), 13, Ui.MUTED));
+        Button getGemini = Ui.button(this, "קבלת מפתח API חינם (Google)", false);
+        getGemini.setOnClickListener(v -> open("https://aistudio.google.com/apikey"));
+        root.addView(Ui.row(this, getGemini));
+        root.addView(Ui.label(this, "נכנסים עם חשבון Google, לוחצים Create API key, מעתיקים ומדביקים כאן. בלי כרטיס אשראי.", 12, Ui.MUTED));
         EditText gk = field("", true);
         root.addView(gk);
         root.addView(Ui.label(this, "מפתח OpenRouter (לא חובה)" + saved("router_key"), 13, Ui.MUTED));
+        Button getRouter = Ui.button(this, "קבלת מפתח OpenRouter (בתשלום)", false);
+        getRouter.setOnClickListener(v -> open("https://openrouter.ai/keys"));
+        root.addView(Ui.row(this, getRouter));
         EditText rk = field("", true);
         root.addView(rk);
-        root.addView(Ui.label(this, "מודל OpenRouter", 13, Ui.MUTED));
-        EditText rm = field(Store.get(this, "router_model", Ai.ROUTER_DEFAULT), false);
-        rm.setTextDirection(View.TEXT_DIRECTION_LTR);
-        root.addView(rm);
+        root.addView(Ui.label(this, "מודל OpenRouter (לחץ לבחירה מהרשימה, עם מחירים)", 13, Ui.MUTED));
+        Button model = Ui.button(this, Store.get(this, "router_model", Ai.ROUTER_DEFAULT) + "  ▾", false);
+        model.setTextDirection(View.TEXT_DIRECTION_LTR);
+        model.setOnClickListener(v -> ModelPicker.show(this, id -> {
+            Store.put(this, "router_model", id);
+            model.setText(id + "  ▾");
+            if (!Store.secret(this, "router_key").isEmpty()) setProvider("openrouter");
+        }));
+        root.addView(Ui.row(this, model));
 
         Button save = Ui.button(this, "שמור ובדוק", true);
         TextView result = Ui.label(this, "", 13, Ui.MUTED);
@@ -120,7 +134,6 @@ public class MainActivity extends Activity {
             try {
                 if (gk.length() > 0) Store.saveSecret(this, "gemini_key", gk.getText().toString().trim());
                 if (rk.length() > 0) Store.saveSecret(this, "router_key", rk.getText().toString().trim());
-                Store.put(this, "router_model", rm.getText().toString().trim());
                 gk.setText("");
                 rk.setText("");
                 result.setText("בודק...");
@@ -133,6 +146,14 @@ public class MainActivity extends Activity {
         root.addView(Ui.row(this, save));
         root.addView(result);
         root.addView(Ui.label(this, "הטקסט וההקלטה נשלחים לשירות שבחרת. במפתח Gemini חינמי גוגל רשאית להשתמש בתוכן.", 12, Ui.MUTED));
+    }
+
+    private void open(String url) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, "לא נמצא דפדפן. הכתובת: " + url, Toast.LENGTH_LONG).show();
+        }
     }
 
     private String saved(String name) { return Store.secret(this, name).isEmpty() ? "" : " – ✓ שמור"; }
