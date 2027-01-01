@@ -77,6 +77,22 @@ final class Ai {
         return new String(bytes.toByteArray(), StandardCharsets.UTF_8);
     }
 
+    /** Speech from the floating button: cleaned up as spoken ("clean"), or written out in English ("en") or Hebrew ("he"). */
+    static void dictate(Context c, byte[] wav, String mode, int target, Done done) {
+        Context app = c.getApplicationContext();
+        boolean clean = !"en".equals(mode) && !"he".equals(mode);
+        String system = clean ? "You turn speech into typed text for an Israeli who speaks Hebrew and English, often mixing both."
+                              : Prompts.SYSTEM;
+        String task = clean
+                ? "Write down what the speaker means to type. Hebrew words in Hebrew letters and English words in English letters; do not "
+                  + "translate. Remove filler words, repetitions and false starts, apply the speaker's own corrections, and punctuate. "
+                  + "Add nothing. Output only the text. If nobody is speaking, output nothing."
+                : "The audio is the user dictating a message, in Hebrew and/or English. Write it as polished, natural "
+                  + ("en".equals(mode) ? "English" : "modern Hebrew") + ", in their own voice, for " + Prompts.target(target)
+                  + " Do not answer it and add no facts. Output only the message. If nobody is speaking, output nothing.";
+        async(() -> gemini(app, system, task, wav), done);
+    }
+
     private static String gemini(Context c, String system, String message, byte[] wav) throws Exception {
         String key = Store.secret(c, "gemini_key");
         if (key.isEmpty()) throw new Exception("לא הוגדר מפתח Gemini. פתח את אפליקציית מנסח והדבק אותו.");

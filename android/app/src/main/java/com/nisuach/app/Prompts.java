@@ -31,7 +31,7 @@ final class Prompts {
         return 0;
     }
 
-    private static String target(int t) {
+    static String target(int t) {
         switch (t) {
             case 1: return "a WhatsApp message. Short, natural and conversational, like a real person texting. Keep the user's emojis. No greeting or sign-off, no Markdown.";
             case 2: return "an email. A fitting greeting line and a short sign-off without a name, short clear paragraphs, polite and warm. No subject line unless asked.";

@@ -3,6 +3,7 @@ package com.nisuach.app;
 import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
@@ -26,7 +27,8 @@ public class MainActivity extends Activity {
     private final Recorder recorder = new Recorder();
     private EditText input;
     private Button mic, go, en, he, geminiChip, routerChip;
-    private TextView status;
+    private TextView status, bubbleState;
+    private LinearLayout bubbleSteps;
     private LinearLayout results;
     private Spinner target, style;
     private String lang, provider;
@@ -49,6 +51,7 @@ public class MainActivity extends Activity {
 
         root.addView(Ui.label(this, "מנסח", 26, Ui.ACCENT));
         root.addView(Ui.label(this, "מה לכתוב? טיוטה בעברית, או בקשה כמו \"תענה לו שאני מגיע מחר\"", 13, Ui.MUTED));
+        bubbleSetup(root);
 
         input = field("", false);
         input.setMinLines(3);
@@ -86,6 +89,59 @@ public class MainActivity extends Activity {
         if (Intent.ACTION_SEND.equals(in.getAction()) && in.getStringExtra(Intent.EXTRA_TEXT) != null)
             input.setText(in.getStringExtra(Intent.EXTRA_TEXT));
         if (in.getBooleanExtra("askMic", false)) askMic();
+    }
+
+    /** The floating button that works inside other apps. */
+    private void bubbleSetup(LinearLayout root) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setBackground(Ui.box(this, Color.WHITE, Ui.ACCENT, 14));
+        int p = Ui.dp(this, 12);
+        box.setPadding(p, p, p, p);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.setMargins(0, Ui.dp(this, 8), 0, Ui.dp(this, 12));
+        root.addView(box, lp);
+
+        box.addView(Ui.label(this, "🎤 כפתור צף: להכתיב בתוך כל אפליקציה", 17, Ui.ACCENT));
+        bubbleState = Ui.label(this, "", 13, Ui.INK);
+        box.addView(bubbleState);
+
+        bubbleSteps = new LinearLayout(this);
+        bubbleSteps.setOrientation(LinearLayout.VERTICAL);
+        Button allow = Ui.button(this, "1. אשר מיקרופון", false);
+        allow.setOnClickListener(v -> askMic());
+        Button enable = Ui.button(this, "2. הפעל את \"מנסח – כפתור צף\"", true);
+        enable.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+        Button unlock = Ui.button(this, "כתוב \"הגדרה מוגבלת\"? לחץ כאן", false);
+        unlock.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:" + getPackageName()))));
+        bubbleSteps.addView(Ui.row(this, allow));
+        bubbleSteps.addView(Ui.row(this, enable));
+        bubbleSteps.addView(Ui.row(this, unlock));
+        bubbleSteps.addView(Ui.label(this, "אם אנדרואיד חוסם: במסך \"פרטי האפליקציה\" לוחצים על ⋮ למעלה, בוחרים \"אפשר הגדרות "
+                + "מוגבלות\", וחוזרים לשלב 2. כדי לכתוב בתיבה השירות צריך גישה למסך; מנסח משתמש בה רק כשלוחצים על הכפתור.", 12, Ui.MUTED));
+        box.addView(bubbleSteps);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        showBubbleState();
+    }
+
+    private void showBubbleState() {
+        String enabled = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+        boolean on = enabled != null && enabled.contains(new ComponentName(this, BubbleService.class).flattenToString());
+        bubbleSteps.setVisibility(on && micAllowed() ? View.GONE : View.VISIBLE);
+        bubbleState.setText(on && micAllowed()
+                ? "✓ פעיל. פתח וואטסאפ או כל אפליקציה ולחץ בתיבת טקסט: הכפתור יופיע מעל המקלדת. לחיצה – דבר – לחיצה. לחיצה ארוכה – אפשרויות."
+                : "כפתור קטן שמופיע מעל המקלדת שלך, בכל אפליקציה.");
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(code, permissions, results);
+        showBubbleState();
     }
 
     private void settings(LinearLayout root) {

@@ -19,7 +19,12 @@ final class Recorder {
     private volatile boolean running;
     private final ByteArrayOutputStream pcm = new ByteArrayOutputStream();
 
+    private boolean silent;
+
     boolean active() { return running; }
+
+    /** Android hands a blocked app nothing but zeros. */
+    boolean silent() { return silent; }
 
     /** false when the microphone could not be opened. The caller checks the permission first. */
     @SuppressLint("MissingPermission")
@@ -56,6 +61,8 @@ final class Recorder {
         byte[] data = pcm.toByteArray();
         pcm.reset();
         if (data.length < RATE) return null;
+        silent = true;
+        for (int i = 0; silent && i < data.length; i++) silent = data[i] == 0 || data[i] == -1;
         ByteBuffer b = ByteBuffer.allocate(44 + data.length).order(ByteOrder.LITTLE_ENDIAN);
         b.put("RIFF".getBytes()).putInt(36 + data.length).put("WAVEfmt ".getBytes());
         b.putInt(16).putShort((short) 1).putShort((short) 1).putInt(RATE).putInt(RATE * 2).putShort((short) 2).putShort((short) 16);
